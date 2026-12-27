@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Русская речь в картинках — вертикальный просмотр</title>
+  <style>
+    body {
+      margin: 0;
+      color: #222;
+      background: #f4f4f4;
+      font-family: sans-serif;
+    }
+
+    main {
+      width: min(100% - 2rem, 48rem);
+      margin-inline: auto;
+      padding-block: 1rem;
+    }
+
+    .gallery {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .gallery figure {
+      margin: 0;
+      background: #fff;
+    }
+
+    .gallery img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Русская речь в картинках</h1>
+    <section class="gallery" id="gallery" aria-label="Страницы книги"></section>
+  </main>
+  <script>
+    const gallery = document.getElementById("gallery");
+    const pages = document.createDocumentFragment();
+
+    for (let page = 2; page <= 175; page += 1) {
+      const figure = document.createElement("figure");
+      const image = document.createElement("img");
+      image.src = `rk${String(page).padStart(3, "0")}.jpg`;
+      image.alt = `Страница ${page}`;
+      image.loading = "lazy";
+      image.decoding = "async";
+      figure.append(image);
+      pages.append(figure);
+    }
+
+    gallery.append(pages);
+  </script>
+</body>
+</html>

@@ -33,6 +33,101 @@
       width: 100%;
       height: auto;
     }
+
+    .contents {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 10;
+    }
+
+    .contents-toggle {
+      min-height: 3rem;
+      padding: 0.75rem 1.1rem;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: #b32d20;
+      box-shadow: 0 0.35rem 1rem rgb(0 0 0 / 25%);
+      font: 700 1rem/1 sans-serif;
+      cursor: pointer;
+    }
+
+    .contents-toggle:hover,
+    .contents-toggle:focus-visible {
+      background: #8f2419;
+    }
+
+    .contents-toggle:focus-visible,
+    .contents-panel a:focus-visible {
+      outline: 3px solid #ffd76a;
+      outline-offset: 3px;
+    }
+
+    .contents-panel {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 0.75rem);
+      width: min(22rem, calc(100vw - 2rem));
+      max-height: min(70vh, 32rem);
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 0.75rem;
+      background: #fff;
+      box-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 25%);
+    }
+
+    .contents-panel[hidden] {
+      display: none;
+    }
+
+    .contents-panel h2 {
+      margin: 0;
+      padding: 1rem 1.25rem 0.75rem;
+      font-size: 1.1rem;
+    }
+
+    .contents-list {
+      margin: 0;
+      padding: 0 0.5rem 0.5rem;
+      list-style: none;
+    }
+
+    .contents-list li {
+      margin: 0;
+    }
+
+    .contents-list a {
+      display: block;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.35rem;
+      color: #222;
+      text-decoration: none;
+    }
+
+    .contents-list a:hover,
+    .contents-list a:focus-visible {
+      background: #f1eee8;
+    }
+
+    .contents-section {
+      margin-top: 0.35rem;
+      color: #b32d20;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 30rem) {
+      .contents {
+        right: 0.75rem;
+        bottom: 0.75rem;
+      }
+
+      .contents-toggle {
+        min-height: 2.75rem;
+        font-size: 0.9rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -40,9 +135,110 @@
     <h1>Русская речь в картинках</h1>
     <section class="gallery" id="gallery" aria-label="Страницы книги"></section>
   </main>
+  <aside class="contents" aria-label="Навигация по учебнику">
+    <div class="contents-panel" id="contents-panel" role="dialog" aria-labelledby="contents-title" hidden>
+      <h2 id="contents-title">Содержание учебника</h2>
+      <ul class="contents-list" id="contents-list"></ul>
+    </div>
+    <button class="contents-toggle" id="contents-toggle" type="button" aria-expanded="false" aria-controls="contents-panel">
+      Содержание учебника
+    </button>
+  </aside>
   <script>
     const gallery = document.getElementById("gallery");
     const pages = document.createDocumentFragment();
+
+    const sections = [
+      { page: 4, title: "НАЧИНАЕМ ГОВОРИТЬ", section: true },
+      { page: 5, title: "Школа" },
+      { page: 14, title: "Дом. Семья" },
+      { page: 16, title: "Дом и двор" },
+      { page: 22, title: "Одежда" },
+      { page: 26, title: "Береги здоровье" },
+      { page: 30, title: "Домашние животные" },
+      { page: 32, title: "Домашние птицы" },
+      { page: 34, title: "Овощи" },
+      { page: 36, title: "Фрукты и цветы" },
+      { page: 38, title: "Звери" },
+      { page: 42, title: "Зимой" },
+      { page: 44, title: "Летом" },
+      { page: 46, title: "Октябрята" },
+      { page: 60, title: "ГОВОРИМ, ЧИТАЕМ, ПИШЕМ", section: true },
+      { page: 64, title: "Игры" },
+      { page: 68, title: "В классе" },
+      { page: 74, title: "Семья" },
+      { page: 90, title: "На ферме" },
+      { page: 92, title: "В поле" },
+      { page: 94, title: "В колхозном саду" },
+      { page: 96, title: "На школьном огороде" },
+      { page: 98, title: "В лесу" },
+      { page: 102, title: "Дикие звери" },
+      { page: 106, title: "Птицы" },
+      { page: 108, title: "Рыбы" },
+      { page: 112, title: "Зима" },
+      { page: 116, title: "Весна" },
+      { page: 118, title: "Лето" },
+      { page: 120, title: "Осень" },
+      { page: 122, title: "Город" },
+      { page: 134, title: "ПРАВИЛЬНО ПРОИЗНОСИТЕ ЗВУКИ", section: true },
+      { page: 135, title: "Различайте Б и В" },
+      { page: 137, title: "Различайте П и Ф" },
+      { page: 138, title: "Различайте К и Х" },
+      { page: 139, title: "Различайте Ш и Щ" },
+      { page: 140, title: "Различайте Ш и Ч" },
+      { page: 141, title: "Различайте ТЬ и Ч" },
+      { page: 144, title: "Различайте Ш, Ч и Щ" },
+      { page: 145, title: "Различайте С и Ц" },
+      { page: 146, title: "Различайте Д и Т" },
+      { page: 147, title: "Различайте З и С" },
+      { page: 149, title: "Различайте твёрдые и мягкие звуки" },
+      { page: 151, title: "Различайте Л и ЛЬ" },
+      { page: 152, title: "Произносите правильно стечение согласных звуков" },
+      { page: 153, title: "Произносите правильно предлог со следующим словом" },
+      { page: 154, title: "Приложение 1. Слова, тексты и предложения курса" },
+      { page: 166, title: "Приложение 2. Словарь" },
+      { page: 172, title: "Приложение 3. Перечень грамматических тем" },
+      { page: 173, title: "Приложение 4. Трудные для нерусских учащихся звуки" }
+    ];
+
+    const contentsToggle = document.getElementById("contents-toggle");
+    const contentsPanel = document.getElementById("contents-panel");
+    const contentsList = document.getElementById("contents-list");
+
+    for (const section of sections) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = `#${section.page}`;
+      link.textContent = section.title;
+      if (section.section) link.classList.add("contents-section");
+      item.append(link);
+      contentsList.append(item);
+    }
+
+    function setContentsOpen(open) {
+      contentsPanel.hidden = !open;
+      contentsToggle.setAttribute("aria-expanded", String(open));
+      if (open) contentsPanel.querySelector("a")?.focus();
+    }
+
+    contentsToggle.addEventListener("click", () => {
+      setContentsOpen(contentsPanel.hidden);
+    });
+
+    contentsList.addEventListener("click", (event) => {
+      if (event.target.closest("a")) setContentsOpen(false);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".contents")) setContentsOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !contentsPanel.hidden) {
+        setContentsOpen(false);
+        contentsToggle.focus();
+      }
+    });
 
     for (let page = 2; page <= 175; page += 1) {
       const figure = document.createElement("figure");

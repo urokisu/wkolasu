@@ -47,6 +47,7 @@
     for (let page = 2; page <= 175; page += 1) {
       const figure = document.createElement("figure");
       const image = document.createElement("img");
+      figure.id = String(page);
       image.src = `rk${String(page).padStart(3, "0")}.jpg`;
       image.alt = `Страница ${page}`;
       image.loading = "lazy";
@@ -56,6 +57,16 @@
     }
 
     gallery.append(pages);
+
+    function scrollToPage() {
+      const page = window.location.hash.slice(1);
+      if (!/^\d+$/.test(page)) return;
+
+      document.getElementById(page)?.scrollIntoView();
+    }
+
+    window.addEventListener("hashchange", scrollToPage);
+    if (window.location.hash) requestAnimationFrame(scrollToPage);
   </script>
 </body>
 </html>
